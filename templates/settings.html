@@ -291,29 +291,62 @@
     </main>
 
     <script>
-        // Load settings from localStorage or defaults
-        document.addEventListener('DOMContentLoaded', function() {
-            const settings = JSON.parse(localStorage.getItem('seoDashboardSettings') || '{}');
+        // Load settings from cloud or localStorage
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Load API keys from cloud
+            try {
+                const response = await fetch('/api/settings');
+                const cloudSettings = await response.json();
 
-            // Set saved values or defaults
-            document.getElementById('research-model').value = settings.researchModel || 'anthropic/claude-3.5-sonnet';
-            document.getElementById('enrich-model').value = settings.enrichModel || 'anthropic/claude-3.5-sonnet';
-            document.getElementById('openrouter-key').value = settings.openrouterKey || '';
-            document.getElementById('tavily-key').value = settings.tavilyKey || '';
+                if (cloudSettings.openrouter_key) {
+                    document.getElementById('openrouter-key').value = cloudSettings.openrouter_key;
+                }
+                if (cloudSettings.tavily_key) {
+                    document.getElementById('tavily-key').value = cloudSettings.tavily_key;
+                }
+            } catch (error) {
+                console.log('Could not load cloud settings');
+            }
+
+            // Load model settings from localStorage
+            const localSettings = JSON.parse(localStorage.getItem('seoDashboardSettings') || '{}');
+            document.getElementById('research-model').value = localSettings.researchModel || 'anthropic/claude-3.5-sonnet';
+            document.getElementById('enrich-model').value = localSettings.enrichModel || 'anthropic/claude-3.5-sonnet';
         });
 
-        function saveSettings() {
-            const settings = {
+        async function saveSettings() {
+            const modelSettings = {
                 researchModel: document.getElementById('research-model').value,
-                enrichModel: document.getElementById('enrich-model').value,
-                openrouterKey: document.getElementById('openrouter-key').value,
-                tavilyKey: document.getElementById('tavily-key').value
+                enrichModel: document.getElementById('enrich-model').value
             };
 
-            localStorage.setItem('seoDashboardSettings', JSON.stringify(settings));
+            // Save model settings to localStorage
+            localStorage.setItem('seoDashboardSettings', JSON.stringify(modelSettings));
 
-            // Show success message
-            alert('Settings saved successfully!');
+            // Save API keys to cloud
+            const apiSettings = {
+                openrouter_key: document.getElementById('openrouter-key').value,
+                tavily_key: document.getElementById('tavily-key').value
+            };
+
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(apiSettings)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Settings saved successfully to cloud!');
+                } else {
+                    alert('Settings saved locally, but cloud save failed');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                alert('Error saving settings. Please try again.');
+            }
         }
     </script>
 </body>

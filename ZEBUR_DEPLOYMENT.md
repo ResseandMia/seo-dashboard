@@ -83,6 +83,15 @@ CREATE INDEX idx_keywords_source ON keywords(source);
 CREATE INDEX idx_research_keyword ON research_data(keyword);
 CREATE INDEX idx_briefs_keyword ON content_briefs(keyword);
 CREATE INDEX idx_results_keyword ON blog_results(keyword);
+
+-- API Settings 表 (用于保存用户配置的 API Keys)
+CREATE TABLE api_settings (
+    id SERIAL PRIMARY KEY,
+    setting_key TEXT NOT NULL UNIQUE,
+    setting_value TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
 ```
 
 4. **获取 API 凭证**

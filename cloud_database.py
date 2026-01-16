@@ -178,6 +178,51 @@ class CloudDatabase:
             return None
 
     # ========================================================================
+    # API SETTINGS 操作
+    # ========================================================================
+
+    def save_api_setting(self, key: str, value: str) -> bool:
+        """保存 API 设置"""
+        if not self.client:
+            return False
+
+        try:
+            self.client.table('api_settings').upsert({
+                'setting_key': key,
+                'setting_value': value
+            }).execute()
+            return True
+        except Exception as e:
+            print(f"Error saving API setting: {e}")
+            return False
+
+    def get_api_setting(self, key: str) -> Optional[str]:
+        """获取 API 设置"""
+        if not self.client:
+            return None
+
+        try:
+            response = self.client.table('api_settings').select('setting_value').eq('setting_key', key).execute()
+            if response.data:
+                return response.data[0].get('setting_value')
+            return None
+        except Exception as e:
+            print(f"Error fetching API setting: {e}")
+            return None
+
+    def get_all_api_settings(self) -> Dict[str, str]:
+        """获取所有 API 设置"""
+        if not self.client:
+            return {}
+
+        try:
+            response = self.client.table('api_settings').select('*').execute()
+            return {item['setting_key']: item['setting_value'] for item in response.data} if response.data else {}
+        except Exception as e:
+            print(f"Error fetching API settings: {e}")
+            return {}
+
+    # ========================================================================
     # 统计数据
     # ========================================================================
 

@@ -305,6 +305,30 @@ def api_assets():
     return jsonify(assets)
 
 
+@app.route('/api/settings', methods=['GET'])
+def api_get_settings():
+    """Get API settings from cloud database"""
+    if DATABASE_TYPE == 'cloud' and cloud_db:
+        return jsonify(cloud_db.get_all_api_settings())
+    return jsonify({})
+
+
+@app.route('/api/settings', methods=['POST'])
+def api_save_settings():
+    """Save API settings to cloud database"""
+    if DATABASE_TYPE != 'cloud' or not cloud_db:
+        return jsonify({'error': 'Cloud database not available'}), 400
+
+    data = request.json
+    success = True
+
+    for key, value in data.items():
+        if not cloud_db.save_api_setting(key, value):
+            success = False
+
+    return jsonify({'success': success})
+
+
 @app.route('/workflow')
 def workflow():
     """Workflow page"""
