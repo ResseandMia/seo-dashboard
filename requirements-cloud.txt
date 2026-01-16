@@ -1,0 +1,131 @@
+# SEO Dashboard - 云端部署配置指南
+
+## 🎯 部署架构
+
+```
+┌─────────────┐
+│   Zeabur    │
+│  (Cloud)    │
+└──────┬──────┘
+       │
+       ↓
+┌─────────────────────────────┐
+│  Flask Application          │
+│  - Python 3.11              │
+│  - Gunicorn (production)    │
+└──────┬──────────────────────┘
+       │
+       ↓
+┌──────────────────────────────┐
+│  Cloud Database (Supabase)   │
+│  - PostgreSQL                 │
+│  - Keywords Data              │
+│  - Research Results           │
+│  - Content Briefs             │
+└──────────────────────────────┘
+```
+
+## 📋 部署步骤
+
+### 1. 创建云端数据库 (Supabase)
+
+**为什么选择 Supabase?**
+- ✅ 免费额度充足 (500MB)
+- ✅ PostgreSQL 数据库
+- ✅ 提供 RESTful API
+- ✅ 实时数据同步
+- ✅ 类似 Firebase 的体验
+
+**步骤:**
+
+1. **注册 Supabase**
+   - 访问 [supabase.com](https://supabase.com)
+   - 使用 GitHub 账号登录
+   - 创建新项目: `seo-dashboard`
+
+2. **创建数据表**
+
+在 Supabase SQL Editor 中运行：
+
+```sql
+-- Keywords 表
+CREATE TABLE keywords (
+    id SERIAL PRIMARY KEY,
+    keyword TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'seed',
+    source TEXT NOT NULL DEFAULT '01-seed-keywords',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Research Data 表
+CREATE TABLE research_data (
+    id SERIAL PRIMARY KEY,
+    keyword TEXT NOT NULL UNIQUE,
+    search_intent TEXT,
+    topic_summary TEXT,
+    long_tail_keywords JSONB,
+    competitor_analysis JSONB,
+    content_outline JSONB,
+    estimated_word_count INTEGER,
+    status TEXT DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Content Briefs 表
+CREATE TABLE content_briefs (
+    id SERIAL PRIMARY KEY,
+    keyword TEXT NOT NULL UNIQUE,
+    topic TEXT,
+    wordcounts INTEGER,
+    specific TEXT,
+    status TEXT DEFAULT 'draft',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Blog Results 表
+CREATE TABLE blog_results (
+    id SERIAL PRIMARY KEY,
+    keyword TEXT NOT NULL UNIQUE,
+    topic TEXT,
+    shopify_blog_id TEXT,
+    shopify_url TEXT,
+    word_count INTEGER,
+    status TEXT DEFAULT 'published',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 创建索引
+CREATE INDEX idx_keywords_status ON keywords(status);
+CREATE INDEX idx_keywords_source ON keywords(source);
+CREATE INDEX idx_research_keyword ON research_data(keyword);
+CREATE INDEX idx_briefs_keyword ON content_briefs(keyword);
+```
+
+3. **获取 API 凭证**
+   - 在 Supabase Dashboard → Settings → API
+   - 复制以下信息:
+     - Project URL
+     - `anon` public API key
+
+---
+
+### 2. 修改代码支持云端数据库
+
+**安装依赖:**
+
+```bash
+pip install supabase psycopg2-binary
+```
+
+**更新 `requirements.txt`:**<tool_call>Write<arg_key>content</arg_key><arg_value>Flask==3.0.0
+pandas
+openpyxl
+requests
+supabase
+psycopg2-binary
+gunicorn
+python-dotenv

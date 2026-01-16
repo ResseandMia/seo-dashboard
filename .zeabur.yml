@@ -1,0 +1,10 @@
+# Zeabur deployment configuration
+services:
+  - name: seo-dashboard
+    type: prebuilt
+    prebuiltType: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    env:
+      - key = PORT
+        value = 8080
