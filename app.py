@@ -81,9 +81,12 @@ def keywords():
     return render_template('keywords.html')
 
 
-@app.route('/api/keywords', methods=['GET'])
+@app.route('/api/keywords', methods=['GET', 'POST'])
 def api_keywords():
-    """Get all keywords with status"""
+    """Get all keywords or add a new keyword"""
+    if request.method == 'POST':
+        return api_add_keyword()
+
     # Use cloud database if available
     if DATABASE_TYPE == 'cloud' and cloud_db:
         return jsonify(cloud_db.get_all_keywords())
@@ -148,6 +151,33 @@ def api_keywords():
             })
 
     return jsonify(keywords)
+
+
+def api_add_keyword():
+    """Add a new keyword"""
+    data = request.json
+    keyword = data.get('keyword', '').strip()
+
+    if not keyword:
+        return jsonify({'error': 'Keyword is required'}), 400
+
+    try:
+        # Use cloud database if available
+        if DATABASE_TYPE == 'cloud' and cloud_db:
+            result = cloud_db.add_keyword(keyword)
+            if result:
+                return jsonify({'success': True, 'keyword': result})
+            else:
+                return jsonify({'error': 'Failed to add keyword'}), 500
+
+        # Fallback to local storage
+        if storage:
+            storage.add_seed_keyword(keyword)
+            return jsonify({'success': True, 'keyword': keyword})
+
+        return jsonify({'error': 'No storage available'}), 500
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 @app.route('/api/keyword/<keyword>')
