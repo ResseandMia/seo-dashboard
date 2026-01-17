@@ -1,8 +1,7 @@
 Flask==3.0.0
-pandas
-openpyxl
 requests
 supabase==2.0.0
 psycopg2-binary
 python-dotenv
 gunicorn
+anthropic>=0.40.0

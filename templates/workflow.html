@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Workflow - SEO Dashboard</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#6d4af7",
+                        "background-light": "#ffffff",
+                        "background-dark": "#1b1d22",
+                        "surface-light": "#F9FAFB",
+                        "surface-dark": "#121118",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .step-card { transition: all 0.3s ease; }
+        .step-card.active { border-color: #6d4af7; box-shadow: 0 0 0 3px rgba(109, 74, 247, 0.1); }
+        .step-card.completed { border-color: #22c55e; background-color: rgba(34, 197, 94, 0.05); }
+        .loading { opacity: 0.6; pointer-events: none; }
+        .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-surface-light dark:bg-surface-dark text-slate-900 dark:text-white font-display min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 w-full bg-background-light dark:bg-background-dark border-b border-gray-100 dark:border-gray-800">
+        <div class="max-w-[1400px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2 text-slate-900 dark:text-white group cursor-pointer" onclick="window.location.href='/'">
+                    <div class="size-8 bg-primary/10 dark:bg-primary/20 rounded-lg flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-[20px] font-bold">layers</span>
+                    </div>
+                    <span class="font-bold text-lg tracking-tight">Keywordly</span>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/">Dashboard</a>
+                    <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/keywords">Keywords</a>
+                    <a class="text-sm font-medium text-primary bg-primary/5 px-3 py-1 rounded-full dark:bg-primary/20 dark:text-white" href="/workflow">Workflow</a>
+                    <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/settings">Settings</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-8 py-8 md:py-12">
+        <!-- Header -->
+        <div class="flex flex-col gap-1 mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Content Workflow
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-base">
+                Research, create, enrich, and publish SEO-optimized content.
+            </p>
+        </div>
+
+        <!-- Workflow Steps -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: Steps 1-3 -->
+            <div class="flex flex-col gap-6">
+                <!-- Step 1: Select Keyword -->
+                <div id="step-1" class="step-card bg-white dark:bg-[#1e2025] rounded-2xl border-2 border-gray-100 dark:border-gray-800 p-6 active">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">1</div>
+                        <div>
+                            <h3 class="font-semibold text-lg">Select Keyword</h3>
+                            <p class="text-sm text-slate-500">Choose a keyword to work with</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <select id="keyword-select" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#24262b] text-sm focus:ring-2 focus:ring-primary/20">
+                            <option value="">Loading keywords...</option>
+                        </select>
+                        <div id="keyword-status" class="hidden p-4 bg-slate-50 dark:bg-[#24262b] rounded-xl">
+                            <p class="text-sm font-medium mb-2">Current Status</p>
+                            <div class="flex items-center gap-2">
+                                <span id="status-badge" class="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-600"></span>
+                                <span id="status-text" class="text-sm text-slate-500"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Run Research -->
+                <div id="step-2" class="step-card bg-white dark:bg-[#1e2025] rounded-2xl border-2 border-gray-100 dark:border-gray-800 p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="size-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">2</div>
+                        <div>
+                            <h3 class="font-semibold text-lg">SEO Research</h3>
+                            <p class="text-sm text-slate-500">Analyze keyword with Tavily + Claude</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <button id="run-research-btn" onclick="runResearch()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50">
+                            <span class="material-symbols-outlined text-[18px]">travel_explore</span>
+                            Run Research
+                        </button>
+                        <div id="research-result" class="hidden">
+                            <div class="p-4 bg-slate-50 dark:bg-[#24262b] rounded-xl space-y-3 max-h-64 overflow-y-auto">
+                                <div id="research-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Generate Brief -->
+                <div id="step-3" class="step-card bg-white dark:bg-[#1e2025] rounded-2xl border-2 border-gray-100 dark:border-gray-800 p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="size-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold">3</div>
+                        <div>
+                            <h3 class="font-semibold text-lg">Content Brief</h3>
+                            <p class="text-sm text-slate-500">Generate writing instructions</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <button id="generate-brief-btn" onclick="generateBrief()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50">
+                            <span class="material-symbols-outlined text-[18px]">description</span>
+                            Generate Brief
+                        </button>
+                        <div id="brief-result" class="hidden">
+                            <div class="p-4 bg-slate-50 dark:bg-[#24262b] rounded-xl space-y-3 max-h-64 overflow-y-auto">
+                                <div id="brief-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Steps 4-5 -->
+            <div class="flex flex-col gap-6">
+                <!-- Step 4: Paste Content & Enrich -->
+                <div id="step-4" class="step-card bg-white dark:bg-[#1e2025] rounded-2xl border-2 border-gray-100 dark:border-gray-800 p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="size-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center font-bold">4</div>
+                        <div>
+                            <h3 class="font-semibold text-lg">Enrich Content</h3>
+                            <p class="text-sm text-slate-500">Add videos, FAQ, key takeaways</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <input id="article-title" type="text" placeholder="Article Title" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#24262b] text-sm focus:ring-2 focus:ring-primary/20">
+                        <textarea id="article-content" rows="6" placeholder="Paste your blog content here (Markdown supported)..." class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#24262b] text-sm focus:ring-2 focus:ring-primary/20 resize-none"></textarea>
+                        <button id="enrich-btn" onclick="enrichContent()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50">
+                            <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+                            Enrich Content
+                        </button>
+                        <div id="enrich-result" class="hidden">
+                            <div class="p-4 bg-slate-50 dark:bg-[#24262b] rounded-xl space-y-3">
+                                <div class="flex items-center gap-4 text-sm">
+                                    <span id="video-count" class="flex items-center gap-1"><span class="material-symbols-outlined text-red-500">play_circle</span> 0 videos</span>
+                                    <span id="faq-count" class="flex items-center gap-1"><span class="material-symbols-outlined text-blue-500">quiz</span> 0 FAQs</span>
+                                    <span id="takeaway-count" class="flex items-center gap-1"><span class="material-symbols-outlined text-green-500">checklist</span> 0 takeaways</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Publish to Shopify -->
+                <div id="step-5" class="step-card bg-white dark:bg-[#1e2025] rounded-2xl border-2 border-gray-100 dark:border-gray-800 p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="size-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">5</div>
+                        <div>
+                            <h3 class="font-semibold text-lg">Publish to Shopify</h3>
+                            <p class="text-sm text-slate-500">Upload as draft to your store</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <input id="article-tags" type="text" placeholder="Tags (comma separated)" class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#24262b] text-sm focus:ring-2 focus:ring-primary/20">
+                        <button id="publish-btn" onclick="publishToShopify()" class="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50">
+                            <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+                            Publish to Shopify
+                        </button>
+                        <div id="publish-result" class="hidden">
+                            <div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+                                <p class="text-sm font-medium text-green-700 dark:text-green-300 mb-2">Published Successfully!</p>
+                                <a id="shopify-link" href="#" target="_blank" class="text-sm text-green-600 hover:underline">Open in Shopify Admin</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Panel -->
+                <div class="bg-white dark:bg-[#1e2025] rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold">HTML Preview</h3>
+                        <button onclick="copyHtml()" class="text-sm text-primary hover:underline">Copy HTML</button>
+                    </div>
+                    <div id="html-preview" class="bg-slate-50 dark:bg-[#24262b] rounded-xl p-4 max-h-96 overflow-y-auto">
+                        <p class="text-slate-400 text-sm">Enriched content will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentKeyword = '';
+        let enrichedData = null;
+
+        document.addEventListener('DOMContentLoaded', loadKeywords);
+
+        async function loadKeywords() {
+            try {
+                const response = await fetch('/api/keywords');
+                const keywords = await response.json();
+
+                const select = document.getElementById('keyword-select');
+                select.innerHTML = '<option value="">Select a keyword...</option>';
+
+                keywords.forEach(k => {
+                    const option = document.createElement('option');
+                    option.value = k.keyword;
+                    option.textContent = `${k.keyword} (${k.status})`;
+                    select.appendChild(option);
+                });
+
+                select.addEventListener('change', onKeywordSelect);
+            } catch (error) {
+                console.error('Error loading keywords:', error);
+            }
+        }
+
+        async function onKeywordSelect(e) {
+            currentKeyword = e.target.value;
+            if (!currentKeyword) {
+                document.getElementById('keyword-status').classList.add('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/keyword/${encodeURIComponent(currentKeyword)}`);
+                const data = await response.json();
+
+                // Show status
+                document.getElementById('keyword-status').classList.remove('hidden');
+
+                // Determine status
+                let status = 'seed';
+                let statusText = 'Ready for research';
+
+                if (data.result) {
+                    status = 'published';
+                    statusText = 'Already published';
+                } else if (data.brief) {
+                    status = 'ready';
+                    statusText = 'Brief ready, paste content to enrich';
+                } else if (data.research) {
+                    status = 'researched';
+                    statusText = 'Research complete, generate brief next';
+                }
+
+                const badge = document.getElementById('status-badge');
+                badge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                badge.className = 'px-2 py-1 rounded text-xs font-medium ' + getStatusClass(status);
+
+                document.getElementById('status-text').textContent = statusText;
+
+                // Pre-fill brief data if available
+                if (data.brief && data.brief.topic) {
+                    document.getElementById('article-title').value = data.brief.topic;
+                }
+
+                // Show research data if available
+                if (data.research) {
+                    showResearchResult(data.research);
+                }
+
+                // Show brief data if available
+                if (data.brief) {
+                    showBriefResult(data.brief);
+                }
+
+            } catch (error) {
+                console.error('Error loading keyword details:', error);
+            }
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'seed': 'bg-yellow-100 text-yellow-700',
+                'researched': 'bg-blue-100 text-blue-700',
+                'ready': 'bg-purple-100 text-purple-700',
+                'published': 'bg-green-100 text-green-700'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-600';
+        }
+
+        async function runResearch() {
+            if (!currentKeyword) {
+                alert('Please select a keyword first');
+                return;
+            }
+
+            const btn = document.getElementById('run-research-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined spinner text-[18px]">progress_activity</span> Researching...';
+
+            try {
+                const response = await fetch('/api/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword: currentKeyword })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showResearchResult(data.result);
+                    document.getElementById('step-2').classList.add('completed');
+                } else {
+                    alert('Research failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Research failed: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">travel_explore</span> Run Research';
+            }
+        }
+
+        function showResearchResult(research) {
+            document.getElementById('research-result').classList.remove('hidden');
+            document.getElementById('research-content').innerHTML = `
+                <p class="text-sm"><strong>Intent:</strong> ${research.search_intent || 'N/A'}</p>
+                <p class="text-sm"><strong>Summary:</strong> ${research.topic_summary || 'N/A'}</p>
+                <p class="text-sm"><strong>Word Count:</strong> ${research.estimated_word_count || 2000}</p>
+                <p class="text-sm"><strong>Format:</strong> ${research.suggested_format || 'guide'}</p>
+                <p class="text-sm"><strong>Long-tail:</strong> ${(research.long_tail_keywords || []).slice(0, 3).join(', ')}</p>
+            `;
+        }
+
+        async function generateBrief() {
+            if (!currentKeyword) {
+                alert('Please select a keyword first');
+                return;
+            }
+
+            const btn = document.getElementById('generate-brief-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined spinner text-[18px]">progress_activity</span> Generating...';
+
+            try {
+                const response = await fetch('/api/brief', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword: currentKeyword })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showBriefResult(data.result);
+                    document.getElementById('step-3').classList.add('completed');
+                    // Auto-fill title
+                    if (data.result.topic) {
+                        document.getElementById('article-title').value = data.result.topic;
+                    }
+                } else {
+                    alert('Brief generation failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Brief generation failed: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">description</span> Generate Brief';
+            }
+        }
+
+        function showBriefResult(brief) {
+            document.getElementById('brief-result').classList.remove('hidden');
+            document.getElementById('brief-content').innerHTML = `
+                <p class="text-sm"><strong>Title:</strong> ${brief.topic || 'N/A'}</p>
+                <p class="text-sm"><strong>Secondary KW:</strong> ${brief.secondary_keyword || 'N/A'}</p>
+                <p class="text-sm"><strong>Word Count:</strong> ${brief.wordcounts || 2000}</p>
+                <p class="text-sm mt-2"><strong>Instructions:</strong></p>
+                <p class="text-xs text-slate-500 max-h-32 overflow-y-auto">${(brief.specific || 'N/A').substring(0, 500)}...</p>
+            `;
+        }
+
+        async function enrichContent() {
+            const title = document.getElementById('article-title').value.trim();
+            const content = document.getElementById('article-content').value.trim();
+
+            if (!currentKeyword || !content) {
+                alert('Please select a keyword and enter content');
+                return;
+            }
+
+            const btn = document.getElementById('enrich-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined spinner text-[18px]">progress_activity</span> Enriching...';
+
+            try {
+                const response = await fetch('/api/enrich', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keyword: currentKeyword,
+                        title: title,
+                        content: content
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    enrichedData = data.result;
+
+                    // Update counts
+                    document.getElementById('video-count').innerHTML = `<span class="material-symbols-outlined text-red-500">play_circle</span> ${data.result.videos?.length || 0} videos`;
+                    document.getElementById('faq-count').innerHTML = `<span class="material-symbols-outlined text-blue-500">quiz</span> ${data.result.seo_elements?.faq?.length || 0} FAQs`;
+                    document.getElementById('takeaway-count').innerHTML = `<span class="material-symbols-outlined text-green-500">checklist</span> ${data.result.seo_elements?.key_takeaways?.length || 0} takeaways`;
+
+                    document.getElementById('enrich-result').classList.remove('hidden');
+                    document.getElementById('step-4').classList.add('completed');
+
+                    // Show HTML preview
+                    document.getElementById('html-preview').innerHTML = `<pre class="text-xs overflow-x-auto whitespace-pre-wrap">${escapeHtml(data.result.html).substring(0, 3000)}...</pre>`;
+                } else {
+                    alert('Enrichment failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Enrichment failed: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">auto_awesome</span> Enrich Content';
+            }
+        }
+
+        async function publishToShopify() {
+            if (!enrichedData) {
+                alert('Please enrich content first');
+                return;
+            }
+
+            const title = document.getElementById('article-title').value.trim();
+            const tags = document.getElementById('article-tags').value.trim();
+
+            if (!title) {
+                alert('Please enter an article title');
+                return;
+            }
+
+            const btn = document.getElementById('publish-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined spinner text-[18px]">progress_activity</span> Publishing...';
+
+            try {
+                const response = await fetch('/api/publish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keyword: currentKeyword,
+                        title: title,
+                        html: enrichedData.html,
+                        tags: tags
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('publish-result').classList.remove('hidden');
+                    document.getElementById('shopify-link').href = data.admin_url;
+                    document.getElementById('step-5').classList.add('completed');
+                } else {
+                    alert('Publishing failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Publishing failed: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">cloud_upload</span> Publish to Shopify';
+            }
+        }
+
+        function copyHtml() {
+            if (!enrichedData) {
+                alert('No enriched content to copy');
+                return;
+            }
+            navigator.clipboard.writeText(enrichedData.html);
+            alert('HTML copied to clipboard!');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

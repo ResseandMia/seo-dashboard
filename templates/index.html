@@ -69,7 +69,6 @@
                     <a class="text-sm font-medium text-primary bg-primary/5 px-3 py-1 rounded-full dark:bg-primary/20 dark:text-white" href="/">Dashboard</a>
                     <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/keywords">Keywords</a>
                     <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/workflow">Workflow</a>
-                    <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/assets">Assets</a>
                     <a class="text-sm font-medium text-slate-600 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors" href="/settings">Settings</a>
                 </div>
             </div>
@@ -102,6 +101,17 @@
             </div>
         </div>
 
+        <!-- API Status Banner -->
+        <div id="api-status-banner" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-red-600 dark:text-red-400">warning</span>
+                <div>
+                    <p class="font-semibold text-red-800 dark:text-red-200">API Configuration Required</p>
+                    <p class="text-sm text-red-600 dark:text-red-400">Some APIs are not configured. <a href="/settings" class="underline font-medium">Configure in Settings</a></p>
+                </div>
+            </div>
+        </div>
+
         <!-- Stats Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Total Keywords -->
@@ -110,10 +120,22 @@
                     <div class="size-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
                         <span class="material-symbols-outlined text-2xl">topic</span>
                     </div>
-                    <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded-full">+12%</span>
+                    <span class="text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded-full">All</span>
                 </div>
-                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-total">0</p>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-total">-</p>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Total Keywords</p>
+            </div>
+
+            <!-- Seed/Pending -->
+            <div class="bg-background-light dark:bg-[#1e2025] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-card p-6 hover:shadow-lg transition-all duration-200 group cursor-pointer" onclick="window.location.href='/keywords'">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="size-12 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 flex items-center justify-center text-yellow-600 dark:text-yellow-400 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-2xl">spa</span>
+                    </div>
+                    <span class="text-xs font-medium text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 px-2 py-1 rounded-full">Pending</span>
+                </div>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-pending">-</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Awaiting Research</p>
             </div>
 
             <!-- Researched -->
@@ -122,22 +144,10 @@
                     <div class="size-12 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
                         <span class="material-symbols-outlined text-2xl">travel_explore</span>
                     </div>
-                    <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded-full">+8%</span>
+                    <span class="text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 px-2 py-1 rounded-full">Ready</span>
                 </div>
-                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-researched">0</p>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-researched">-</p>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Research Completed</p>
-            </div>
-
-            <!-- Ready for Content -->
-            <div class="bg-background-light dark:bg-[#1e2025] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-card p-6 hover:shadow-lg transition-all duration-200 group cursor-pointer" onclick="window.location.href='/keywords'">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="size-12 rounded-xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform">
-                        <span class="material-symbols-outlined text-2xl">edit_note</span>
-                    </div>
-                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">Ready</span>
-                </div>
-                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-ready">0</p>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Ready for Content</p>
             </div>
 
             <!-- Published -->
@@ -146,9 +156,9 @@
                     <div class="size-12 rounded-xl bg-green-50 dark:bg-green-900/20 flex items-center justify-center text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
                         <span class="material-symbols-outlined text-2xl">check_circle</span>
                     </div>
-                    <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded-full">+5</span>
+                    <span class="text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">Done</span>
                 </div>
-                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-published">0</p>
+                <p class="text-3xl font-bold text-slate-900 dark:text-white" id="stat-published">-</p>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Published</p>
             </div>
         </div>
@@ -196,14 +206,14 @@
                     </div>
                 </button>
 
-                <button onclick="window.location.href='/assets'" class="group p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-orange-500/30 hover:bg-orange-500/5 transition-all text-left">
+                <button onclick="window.location.href='/workflow'" class="group p-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-orange-500/30 hover:bg-orange-500/5 transition-all text-left">
                     <div class="flex items-center gap-3">
                         <div class="size-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform">
-                            <span class="material-symbols-outlined">collections</span>
+                            <span class="material-symbols-outlined">play_circle</span>
                         </div>
                         <div>
-                            <p class="font-semibold text-slate-900 dark:text-white">View Assets</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Browse media bank</p>
+                            <p class="font-semibold text-slate-900 dark:text-white">Full Workflow</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Research to publish</p>
                         </div>
                     </div>
                 </button>
@@ -378,9 +388,51 @@
         let allKeywords = [];
 
         document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
             loadKeywords();
             loadModelSettings();
+            checkApiHealth();
         });
+
+        // Check API health status
+        async function checkApiHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const health = await response.json();
+
+                // Check if critical APIs are configured
+                const criticalApis = ['anthropic', 'supabase'];
+                const missingApis = criticalApis.filter(api => !health[api]);
+
+                if (missingApis.length > 0) {
+                    document.getElementById('api-status-banner').classList.remove('hidden');
+                } else {
+                    document.getElementById('api-status-banner').classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('Error checking API health:', error);
+                document.getElementById('api-status-banner').classList.remove('hidden');
+            }
+        }
+
+        // Load stats from server
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+
+                document.getElementById('stat-total').textContent = stats.total_keywords || 0;
+                document.getElementById('stat-pending').textContent = stats.pending_keywords || 0;
+                document.getElementById('stat-researched').textContent = stats.researched_keywords || 0;
+                document.getElementById('stat-published').textContent = stats.published_keywords || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                // Show zeros on error
+                ['stat-total', 'stat-pending', 'stat-researched', 'stat-published'].forEach(id => {
+                    document.getElementById(id).textContent = '0';
+                });
+            }
+        }
 
         // Load saved model settings
         function loadModelSettings() {
@@ -408,19 +460,6 @@
             try {
                 const response = await fetch('/api/keywords');
                 allKeywords = await response.json();
-
-                // Update stats
-                const stats = {
-                    total: allKeywords.length,
-                    researched: allKeywords.filter(k => k.status === 'research completed').length,
-                    ready: allKeywords.filter(k => ['ready_for_content', 'uploaded'].includes(k.status)).length,
-                    published: allKeywords.filter(k => k.status === 'published').length
-                };
-
-                document.getElementById('stat-total').textContent = stats.total;
-                document.getElementById('stat-researched').textContent = stats.researched;
-                document.getElementById('stat-ready').textContent = stats.ready;
-                document.getElementById('stat-published').textContent = stats.published;
 
                 // Populate keywords list (show last 10)
                 const list = document.getElementById('keywords-list');
